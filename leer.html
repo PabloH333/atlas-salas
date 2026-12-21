@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:;connect-src 'self';style-src 'self' 'unsafe-inline';script-src 'self' 'unsafe-inline' blob:;object-src 'none';base-uri 'none';form-action 'none'">
 <title>Atlas · Salas</title>
-
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="icon" href="icono.png">
 <style>
@@ -43,6 +43,18 @@ form{max-width:375px}
 @media(max-height:520px){body.escribir figure{display:none}body.escribir main{display:block;max-width:420px;padding-top:15px}}
 #estado{font-size:14px;margin:12px 0 0}
 #estado:empty{display:none}
+#escaner,#marco,#otra{max-width:375px}
+#escanear{display:flex;align-items:center;justify-content:center;gap:12px;background:#123b34}
+#elegir,#otra,#cancelar{background:none;color:#284840;font-size:15px;padding:12px 5px}
+#elegir{margin:8px 0;background:#edf3f0}
+#otra{color:#465251;font-size:14px}
+#escaner small{display:block;color:#596963;font-size:13px;text-align:center;padding:6px 0}
+#marco video{display:block;width:100%;height:min(75vw,45svh,360px);object-fit:cover;background:#101c35;border-radius:20px}
+body.mirando figure,body.mirando #otra,body.mirando #ayuda{display:none}
+body.mirando main{grid-template-columns:1fr;max-width:375px;padding:14px 0}
+body.mirando h1{font-size:30px}
+body.escribir #estado{color:#284840}
+@media(max-height:700px){body.escribir figure{display:none}body.escribir main{display:block;max-width:375px;padding:20px 0}}
 #reintentar{margin-top:14px}
 #pasos:not([hidden]){display:flex;gap:7px;margin:19px 0 10px}
 #pasos i{flex:1;height:4px;border-radius:4px;background:#d8e2de;transition:background .3s}
@@ -73,6 +85,18 @@ form{max-width:375px}
 <h1 id="titulo">Atlas Salas</h1>
 <p id="ayuda">Preparando tu biblioteca…</p>
 <div id="pasos" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+<div id="escaner" hidden>
+  <div id="camara">
+    <button id="escanear"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M5 12h14"/><circle cx="12" cy="12" r="4"/></svg>Escanear QR</button>
+    <button id="elegir">Usar una foto del QR</button>
+    <input id="archivo" type="file" accept="image/*" aria-label="Foto del QR de Atlas" hidden>
+    <small>La imagen se procesa en tu dispositivo.</small>
+  </div>
+  <div id="marco" hidden>
+    <video id="visor" playsinline muted autoplay aria-label="Cámara para leer el QR de Atlas"></video>
+    <button id="cancelar">Cerrar cámara</button>
+  </div>
+</div>
 <form id="manual" hidden>
 <label for="letras">Código del ordenador <span id="cuenta">0 / 26</span></label>
 <input id="letras" type="text" placeholder="Escribe o pega el código" autocorrect="off" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" required>
@@ -85,6 +109,7 @@ form{max-width:375px}
 <p id="estado" role="status"></p>
 <button id="reintentar" hidden>Volver a intentar</button>
 <button id="pegar" hidden>Usar un enlace privado</button>
+<button id="otra" hidden>Otras formas de entrar</button>
 </section>
 </main>
 <script>/* Salas en una pestaña. Abre el mismo documento autenticado y resuelve las
@@ -218,6 +243,9 @@ window.lectorDirecto=async function lectorDirecto(k,recurso,limite,fase){
    for(const cambio of lista)for(const n of cambio.addedNodes)revisar(n)
  });
  const copia=document.adoptNode(doc.documentElement);
+ for(const link of document.head.querySelectorAll('link[rel="manifest"],link[rel="apple-touch-icon"],link[rel="icon"]')){
+   copia.querySelector("head").append(link.cloneNode(true))
+ }
  document.documentElement.replaceWith(copia);
  observador.observe(document.body,{subtree:true,childList:true});
  revisar(document.body);
@@ -249,13 +277,122 @@ window.lectorDirecto=async function lectorDirecto(k,recurso,limite,fase){
  },{once:true});
 };
 
+/* Lector de una sola sesión. Los píxeles de la cámara nunca salen de esta página. */
+"use strict";
+window.escanerSalas=function escanerSalas(recibir){
+ const $=id=>document.getElementById(id);
+ const camara=$("camara"),video=$("visor"),foto=$("archivo"),estado=$("estado"),zona=$("escaner");
+ const boton=$("escanear"),otra=$("otra"),elegir=$("elegir"),marco=$("marco");
+ const lienzo=document.createElement("canvas");
+ const ctx=lienzo.getContext("2d",{willReadFrequently:true});
+ const apagar=s=>s?.getTracks().forEach(t=>t.stop());
+ let ciclo=0,reloj,espera,carga;
+ function parar(){
+   ciclo++;clearTimeout(reloj);clearTimeout(espera);
+   apagar(video.srcObject);video.srcObject=null;
+   lienzo.width=lienzo.height=1;
+   marco.hidden=true;camara.hidden=false;
+   boton.disabled=elegir.disabled=false;
+   document.body.classList.remove("mirando")
+ }
+ function preparar(){
+   if(window.jsQR)return Promise.resolve();
+   return carga||(carga=new Promise((ok,no)=>{
+     const s=document.createElement("script");s.src="jsqr-1.4.0.js";
+     s.onload=()=>window.jsQR?ok():no(Error("motor"));
+     s.onerror=()=>no(Error("motor"));document.head.append(s)
+   }).catch(e=>{carga=null;throw e}))
+ }
+ function leer(imagen,w,h,maximo){
+   const escala=Math.min(1,maximo/Math.max(w,h));
+   const ancho=Math.max(1,Math.round(w*escala)),alto=Math.max(1,Math.round(h*escala));
+   if(lienzo.width!==ancho||lienzo.height!==alto){lienzo.width=ancho;lienzo.height=alto}
+   ctx.drawImage(imagen,0,0,ancho,alto);
+   const codigo=window.jsQR(ctx.getImageData(0,0,ancho,alto).data,ancho,alto,{inversionAttempts:"dontInvert"});
+   if(!codigo)return false;
+   // Únicamente se acepta la autorización de Atlas. Nunca navegar al destino de un QR.
+   let url;try{url=new URL(codigo.data)}catch{return false}
+   if(url.origin!=="https://pabloh333.github.io"||
+      !/^\/atlas-salas\/(?:leer\.html|entrar\.html|iphone\.html)?$/.test(url.pathname)||
+      !/^#salas\.[\w-]{43}\.[\w-]{20,5000}$/.test(url.hash)){
+     estado.textContent="Ese QR no es de Atlas. Enfoca el de la pantalla del ordenador.";return false
+   }
+   parar();recibir(url.hash);return true
+ }
+ function fallo(e){
+   parar();
+   estado.textContent=e?.message==="motor"?"No se pudo cargar el lector. Comprueba la conexión e inténtalo otra vez.":
+    "La cámara no está disponible. Pulsa «Usar una foto del QR» o permite la cámara en los ajustes de tu iPhone."
+ }
+ boton.onclick=async()=>{
+   parar();const actual=ciclo;
+   boton.disabled=true;estado.textContent="Permite usar la cámara para leer el QR.";
+   espera=setTimeout(()=>{if(ciclo===actual)fallo()},25000);
+   try{
+     if(!navigator.mediaDevices?.getUserMedia){fallo();foto.click();return}
+     const captura=navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:960}},audio:false}).then(s=>{
+       if(actual!==ciclo){apagar(s);return}
+       try{video.srcObject=s}catch(e){apagar(s);throw e}
+     });
+     await Promise.all([preparar(),captura]);
+     if(actual!==ciclo)return;
+     marco.hidden=false;camara.hidden=true;document.body.classList.add("mirando");
+     video.muted=true;await video.play();
+     if(actual!==ciclo)return;
+     clearTimeout(espera);estado.textContent="Centra el QR completo dentro del recuadro.";
+     const siguiente=()=>{
+       if(actual!==ciclo)return;
+       try{
+         if(video.readyState>=2&&video.videoWidth&&leer(video,video.videoWidth,video.videoHeight,860))return
+       }catch(e){fallo(e);return}
+       reloj=setTimeout(siguiente,155)
+     };
+     siguiente()
+   }catch(e){if(actual===ciclo)fallo(e)}
+ };
+ $("cancelar").onclick=()=>{parar();estado.textContent=""};
+ elegir.onclick=()=>foto.click();
+ foto.onchange=async()=>{
+   const archivo=foto.files?.[0];foto.value="";if(!archivo)return;
+   parar();const actual=ciclo;boton.disabled=elegir.disabled=true;
+   estado.textContent="Leyendo el QR en este dispositivo…";
+   const url=URL.createObjectURL(archivo);
+   try{
+     const img=new Image();img.src=url;
+     await Promise.all([preparar(),img.decode()]);
+     if(actual!==ciclo)return;
+     if(!leer(img,img.naturalWidth,img.naturalHeight,1400))estado.textContent="Acerca el teléfono a la pantalla y fotografía el QR completo."
+   }catch(e){if(actual===ciclo)estado.textContent="No se ha podido leer la foto. Prueba otra vez con buena luz."}
+   finally{URL.revokeObjectURL(url);if(actual===ciclo)parar()}
+ };
+ const ocultar=()=>{if(!zona.hidden){parar();estado.textContent=""}};
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)ocultar()});
+ addEventListener("pagehide",ocultar);
+ return {
+   cerrar(){parar();zona.hidden=true;otra.hidden=true},
+   mostrar(){
+     zona.hidden=otra.hidden=false;
+     $("manual").hidden=$("pegar").hidden=$("enlace").hidden=true;
+     $("titulo").textContent="Abre tu Atlas";
+     $("ayuda").innerHTML="En el ordenador, abre <strong>Abrir-iPhone.html</strong>. Pulsa el botón de abajo y apunta al QR desde aquí.";
+     otra.textContent="Otras formas de entrar"
+   }
+ }
+};
+
 "use strict";
 (()=>{
 const directo=window.lectorDirecto;
-const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="312cd9437a471a";
+const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="d3bab9c924acd3";
 const recuperar=location.search.includes("recuperar");
+const instalada=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+if(instalada&&!directo&&!recuperar&&!location.hash.startsWith("#salas.")){
+ location.replace("iphone.html");return
+}
 let inicio=location.hash,pendiente="",ocupado=false;
-history.replaceState(null,"",location.pathname);
+const sinPase=()=>history.replaceState(null,"",location.pathname);
+if(!inicio.startsWith("#salas."))sinPase();
+const escaner=directo&&window.escanerSalas?.(abrir);
 const mensajes={
  navegador:"Abre esta dirección en Safari actualizado y en una pestaña normal.",
  almacenamiento:"El navegador no ha podido guardar el acceso. Comprueba los permisos de datos de sitios y el espacio disponible.",
@@ -278,6 +415,7 @@ async function controlar(){
  throw Error("inicio")
 }
 function fase(n,ayuda){
+ escaner?.cerrar();
  document.body.classList.remove("escribir");
  $("#pegar").hidden=$("#manual").hidden=$("#enlace").hidden=$("#reintentar").hidden=true;
  $("#titulo").textContent="Atlas Salas";
@@ -365,8 +503,13 @@ async function vincular(valor){
   const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:control.subarray(0,12),additionalData:enc.encode("control")},k,control.subarray(12));
   if(new TextDecoder().decode(d)!=="ATLAS-SALAS-1")throw Error()
  }catch{throw Error("enlace")}
- if(directo){dispositivo(k).catch(()=>{});return k}
+ if(directo){
+   // Esperar al cierre de la transacción antes de cambiar la dirección o mostrar el lector.
+   await limite(dispositivo(k),5500).catch(()=>{});
+   sinPase();return k
+ }
  await dispositivo(k);
+ sinPase();
  sessionStorage.removeItem("salas.arranque");
  sessionStorage.removeItem("salas.entrada");
  if(!pase)return;
@@ -377,7 +520,7 @@ async function vincular(valor){
   sessionStorage.setItem("salas.arranque",new TextDecoder().decode(d))
  }catch{}
 }
-function mostrar(codigo){
+function mostrar(codigo,manual=false){
  const corregir=!codigo||codigo==="codigo"||codigo==="enlace";
  document.body.classList.toggle("escribir",corregir);
  $("#pasos").hidden=true;
@@ -387,9 +530,21 @@ function mostrar(codigo){
  $("#reintentar").hidden=corregir;
  $("#manual").hidden=!corregir;
  $("#enlace").hidden=true;
- $("#pegar").hidden=!!directo||!corregir;
- $("#pegar").textContent="Usar un enlace privado"
+ $("#pegar").hidden=!corregir;
+ $("#pegar").textContent="Usar un enlace privado";
+ if(escaner&&corregir){
+   if(!manual){
+     escaner.mostrar();
+     if(codigo)$("#estado").textContent="No se ha podido validar el acceso. Escanea el QR desde esta pantalla."
+   }else{
+     $("#otra").hidden=false;$("#otra").textContent="Volver al escáner"
+   }
+ }
 }
+$("#otra").onclick=()=>{
+ const manual=!$("#escaner").hidden;
+ escaner.cerrar();mostrar(null,manual)
+};
 async function abrir(valor=""){
  if(valor)pendiente=valor;
  if(ocupado)return;
@@ -398,7 +553,9 @@ async function abrir(valor=""){
   fase(1,"Preparando el lector…");
   if((!directo&&!sw)||!crypto.subtle||typeof DecompressionStream==="undefined")throw Error("navegador");
   if(directo){
-   const k=pendiente?await limite(vincular(pendiente),25000):await limite(dispositivo(),2500).catch(()=>null);
+   let k;
+   if(!pendiente)k=await limite(dispositivo(),5500).catch(()=>null);
+   if(pendiente)k=await limite(vincular(pendiente),25000);
    if(!k){mostrar();return}
    fase(2,"Abriendo Atlas en esta pestaña…");
    try{await directo(k,recurso,limite,fase)}
@@ -419,7 +576,10 @@ async function abrir(valor=""){
   fase(4,"Abriendo tus lecturas…");
   location.replace("libro/"+inicio);
   setTimeout(()=>{if(!document.hidden){ocupado=false;mostrar("tiempo")}},18000)
- }catch(e){mostrar(mensajes[e.message]?e.message:"inicio")}
+ }catch(e){
+   if(location.hash.startsWith("#salas."))sinPase();
+   mostrar(mensajes[e.message]?e.message:"inicio")
+ }
  finally{ocupado=false}
 }
 $("#pegar").onclick=()=>{
@@ -447,7 +607,6 @@ $("#reintentar").onclick=()=>abrir();
 addEventListener("hashchange",()=>{
  if(!location.hash.startsWith("#salas."))return;
  const valor=location.hash;
- history.replaceState(null,"",location.pathname);
  abrir(valor)
 });
 if(inicio.startsWith("#salas.")){pendiente=inicio;inicio=""}

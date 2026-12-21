@@ -1,10 +1,16 @@
 "use strict";
 (()=>{
 const directo=window.lectorDirecto;
-const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="312cd9437a471a";
+const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="d3bab9c924acd3";
 const recuperar=location.search.includes("recuperar");
+const instalada=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+if(instalada&&!directo&&!recuperar&&!location.hash.startsWith("#salas.")){
+ location.replace("iphone.html");return
+}
 let inicio=location.hash,pendiente="",ocupado=false;
-history.replaceState(null,"",location.pathname);
+const sinPase=()=>history.replaceState(null,"",location.pathname);
+if(!inicio.startsWith("#salas."))sinPase();
+const escaner=directo&&window.escanerSalas?.(abrir);
 const mensajes={
  navegador:"Abre esta dirección en Safari actualizado y en una pestaña normal.",
  almacenamiento:"El navegador no ha podido guardar el acceso. Comprueba los permisos de datos de sitios y el espacio disponible.",
@@ -27,6 +33,7 @@ async function controlar(){
  throw Error("inicio")
 }
 function fase(n,ayuda){
+ escaner?.cerrar();
  document.body.classList.remove("escribir");
  $("#pegar").hidden=$("#manual").hidden=$("#enlace").hidden=$("#reintentar").hidden=true;
  $("#titulo").textContent="Atlas Salas";
@@ -114,8 +121,13 @@ async function vincular(valor){
   const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:control.subarray(0,12),additionalData:enc.encode("control")},k,control.subarray(12));
   if(new TextDecoder().decode(d)!=="ATLAS-SALAS-1")throw Error()
  }catch{throw Error("enlace")}
- if(directo){dispositivo(k).catch(()=>{});return k}
+ if(directo){
+   // Esperar al cierre de la transacción antes de cambiar la dirección o mostrar el lector.
+   await limite(dispositivo(k),5500).catch(()=>{});
+   sinPase();return k
+ }
  await dispositivo(k);
+ sinPase();
  sessionStorage.removeItem("salas.arranque");
  sessionStorage.removeItem("salas.entrada");
  if(!pase)return;
@@ -126,7 +138,7 @@ async function vincular(valor){
   sessionStorage.setItem("salas.arranque",new TextDecoder().decode(d))
  }catch{}
 }
-function mostrar(codigo){
+function mostrar(codigo,manual=false){
  const corregir=!codigo||codigo==="codigo"||codigo==="enlace";
  document.body.classList.toggle("escribir",corregir);
  $("#pasos").hidden=true;
@@ -136,9 +148,21 @@ function mostrar(codigo){
  $("#reintentar").hidden=corregir;
  $("#manual").hidden=!corregir;
  $("#enlace").hidden=true;
- $("#pegar").hidden=!!directo||!corregir;
- $("#pegar").textContent="Usar un enlace privado"
+ $("#pegar").hidden=!corregir;
+ $("#pegar").textContent="Usar un enlace privado";
+ if(escaner&&corregir){
+   if(!manual){
+     escaner.mostrar();
+     if(codigo)$("#estado").textContent="No se ha podido validar el acceso. Escanea el QR desde esta pantalla."
+   }else{
+     $("#otra").hidden=false;$("#otra").textContent="Volver al escáner"
+   }
+ }
 }
+$("#otra").onclick=()=>{
+ const manual=!$("#escaner").hidden;
+ escaner.cerrar();mostrar(null,manual)
+};
 async function abrir(valor=""){
  if(valor)pendiente=valor;
  if(ocupado)return;
@@ -147,7 +171,9 @@ async function abrir(valor=""){
   fase(1,"Preparando el lector…");
   if((!directo&&!sw)||!crypto.subtle||typeof DecompressionStream==="undefined")throw Error("navegador");
   if(directo){
-   const k=pendiente?await limite(vincular(pendiente),25000):await limite(dispositivo(),2500).catch(()=>null);
+   let k;
+   if(!pendiente)k=await limite(dispositivo(),5500).catch(()=>null);
+   if(pendiente)k=await limite(vincular(pendiente),25000);
    if(!k){mostrar();return}
    fase(2,"Abriendo Atlas en esta pestaña…");
    try{await directo(k,recurso,limite,fase)}
@@ -168,7 +194,10 @@ async function abrir(valor=""){
   fase(4,"Abriendo tus lecturas…");
   location.replace("libro/"+inicio);
   setTimeout(()=>{if(!document.hidden){ocupado=false;mostrar("tiempo")}},18000)
- }catch(e){mostrar(mensajes[e.message]?e.message:"inicio")}
+ }catch(e){
+   if(location.hash.startsWith("#salas."))sinPase();
+   mostrar(mensajes[e.message]?e.message:"inicio")
+ }
  finally{ocupado=false}
 }
 $("#pegar").onclick=()=>{
@@ -196,7 +225,6 @@ $("#reintentar").onclick=()=>abrir();
 addEventListener("hashchange",()=>{
  if(!location.hash.startsWith("#salas."))return;
  const valor=location.hash;
- history.replaceState(null,"",location.pathname);
  abrir(valor)
 });
 if(inicio.startsWith("#salas.")){pendiente=inicio;inicio=""}
