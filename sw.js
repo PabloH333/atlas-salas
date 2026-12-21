@@ -1,6 +1,6 @@
 /* El caché persistente contiene el lector de entrada y archivos cifrados. */
 "use strict";
-const version="69affe1c0f612b",base=new URL(self.registration.scope);
+const version="0b44bdb3f53e6e",base=new URL(self.registration.scope);
 const cacheNombre="salas-movil-"+version,enc=new TextEncoder();
 const tipos={html:"text/html; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json",css:"text/css; charset=utf-8",
  svg:"image/svg+xml",png:"image/png",jpg:"image/jpeg",gif:"image/gif",webp:"image/webp",woff2:"font/woff2",

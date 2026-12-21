@@ -35,9 +35,18 @@ async function arrancar(){
  await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});
  await navigator.serviceWorker.ready;
  if(!navigator.serviceWorker.controller)await new Promise(ok=>navigator.serviceWorker.addEventListener("controllerchange",ok,{once:true}));
+ async function recibir(vinculo){
+   try{await entrar(vinculo)}catch{cerrar("No se pudo abrir el enlace. Vuelve a escanear el QR con conexión.")}
+ }
+ addEventListener("hashchange",()=>{
+   if(!location.hash.startsWith("#salas."))return;
+   const vinculo=location.hash;
+   history.replaceState(null,"",location.pathname);
+   recibir(vinculo)
+ });
  if(inicio.startsWith("#salas.")){
-   try{await entrar(inicio)}catch{cerrar("No se pudo abrir el enlace. Vuelve a escanear el QR con conexión.")}
-   finally{inicio=""}
+   const vinculo=inicio;inicio="";
+   await recibir(vinculo)
  }else if((await pedir("estado")).activo)location.replace("libro/"+inicio);
  else cerrar()
 }
