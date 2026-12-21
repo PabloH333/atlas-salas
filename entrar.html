@@ -33,17 +33,25 @@ button:disabled{opacity:.6}
 button:focus-visible,input:focus-visible{outline:2px solid #006951;outline-offset:3px}
 input{border:1px solid #959e9b;margin-bottom:12px;border-radius:12px}
 form{max-width:375px}
+#letras{font:550 16px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:0;padding:14px 12px;color:#101c35;min-width:0}
+#letras::placeholder{text-transform:none;color:#677067}
+#pegar{background:none;color:#33415c;font-weight:510;text-decoration:underline;text-underline-offset:4px;padding-block:16px}
+#alternativa{font-size:14px;font-weight:480}
+#manual label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#manual:focus-within #cuenta{color:#215d51}
+@media(max-width:680px){body.escribir figure{width:min(36vw,17svh)}body.escribir main{gap:3.5svh}body.escribir h1{font-size:clamp(35px,10vw,46px);margin-bottom:14px}body.escribir p{font-size:15px;margin-bottom:16px}body.escribir #estado{font-size:14px;color:#963619}}
+@media(max-height:520px){body.escribir figure{display:none}body.escribir main{display:block;max-width:420px;padding-top:15px}}
 #estado{font-size:14px;margin:12px 0 0}
 #estado:empty{display:none}
 #reintentar{margin-top:14px}
-#pasos{display:flex;gap:7px;margin:19px 0 10px}
+#pasos:not([hidden]){display:flex;gap:7px;margin:19px 0 10px}
 #pasos i{flex:1;height:4px;border-radius:4px;background:#d8e2de;transition:background .3s}
 #pasos i.hecho{background:#215d51}
 [hidden]{display:none}
 @media(max-width:680px){main{grid-template-columns:1fr;gap:5svh;max-width:380px}figure{width:min(57vw,28svh)}h1{font-size:clamp(39px,11vw,56px)}header{font-size:29px}header img{width:32px}}
 @media(prefers-reduced-motion:no-preference){figure>*{animation:entra .74s cubic-bezier(.16,.76,.26,1) backwards}figure svg{animation-delay:.1s}@keyframes entra{from{opacity:0;translate:20% 5%;rotate:y 39deg}}}
 </style>
-<script defer src="acceso.js?v=d9fcdcc6055d6c"></script>
+<script defer src="dispositivo.js?v=18f1bae897e13b"></script>
 </head>
 <body>
 <header><svg width="37" height="32" viewBox="0 0 46 40" aria-hidden="true"><path fill="currentColor" d="M0 37 15 3h7L7 37zm11 0L26 3h7L18 37zm11 0 11-25 3.5 8L29 37zm11 0 5.5-12.5L44 37z"/></svg>Atlas</header>
@@ -65,13 +73,18 @@ form{max-width:375px}
 <h1 id="titulo">Atlas Salas</h1>
 <p id="ayuda">Preparando tu biblioteca…</p>
 <div id="pasos" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
-<button id="pegar" hidden>Usar un enlace privado</button>
-<form hidden>
+<form id="manual" hidden>
+<label for="letras">Código del ordenador <span id="cuenta">0 / 26</span></label>
+<input id="letras" type="text" placeholder="Escribe o pega el código" autocorrect="off" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" required>
+<button>Entrar en Atlas</button>
+</form>
+<form id="enlace" hidden>
 <input id="codigo" type="password" placeholder="Pega el enlace de Atlas" aria-label="Enlace privado del ordenador" autocomplete="off" spellcheck="false">
 <button>Vincular dispositivo</button>
 </form>
 <p id="estado" role="status"></p>
 <button id="reintentar" hidden>Volver a intentar</button>
+<button id="pegar" hidden>Usar un enlace privado</button>
 </section>
 </main>
 </body></html>

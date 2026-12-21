@@ -1,11 +1,11 @@
 /* El caché persistente contiene el lector de entrada y archivos cifrados. */
 "use strict";
-const version="d9fcdcc6055d6c",base=new URL(self.registration.scope);
+const version="18f1bae897e13b",base=new URL(self.registration.scope);
 const cacheNombre="salas-movil-"+version,enc=new TextEncoder();
 const tipos={html:"text/html; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json",css:"text/css; charset=utf-8",
  svg:"image/svg+xml",png:"image/png",jpg:"image/jpeg",gif:"image/gif",webp:"image/webp",woff2:"font/woff2",
  mp4:"video/mp4",mp3:"audio/mpeg",ogg:"audio/ogg",txt:"text/plain"};
-const origen=["./","entrar.html","ingreso.js","acceso.js","manifest.webmanifest","icono.png","icono-192.png","geist.woff2","archivo.woff2"];
+const origen=["./","entrar.html","codigo.html","dispositivo.js","dispositivo.bin","ingreso.js","acceso.js","manifest.webmanifest","icono.png","icono-192.png","geist.woff2","archivo.woff2"];
 // Los iconos y las fuentes nunca deben bloquear la primera entrada en Safari.
 self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
 let precarga;
@@ -51,8 +51,7 @@ async function abrir(nombre,acceso){
  const b=await obtener(nombre);
  return crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12),additionalData:enc.encode(nombre)},acceso,b.subarray(12))
 }
-let actual;
-const dispositivo=async()=>actual||(actual=await credencial());
+const dispositivo=()=>credencial();
 self.addEventListener("message",e=>{
  if(!e.ports[0]||!e.source?.url.startsWith(base.href))return;
  e.waitUntil(precarga||(precarga=guardarEntrada().catch(()=>{})));
@@ -64,13 +63,13 @@ self.addEventListener("message",e=>{
     motivo="enlace";
     if(new TextDecoder().decode(await abrir("control",k))!=="ATLAS-SALAS-1")throw Error();
     motivo="almacenamiento";
-    await credencial(k);actual=k
+    await credencial(k)
    }else if(e.data.tipo==="preparar"){
     if(!await dispositivo())throw Error();
     motivo="red";
     await obtener("index.html")
    }else if(e.data.tipo==="salir"){
-    await credencial(null);actual=null
+    await credencial(null)
    }
    e.ports[0].postMessage({ok:true,activo:!!(await dispositivo()),version})
   }catch(err){e.ports[0].postMessage({ok:false,motivo:err.message==="sin-red"?"red":motivo})}
@@ -112,6 +111,7 @@ self.addEventListener("fetch",e=>{
  if(e.request.method!=="GET"||!url.href.startsWith(base.href))return;
  const ruta=decodeURIComponent(url.pathname.slice(base.pathname.length));
  if(ruta.startsWith("libro/")){
+   if(e.request.mode==="navigate")e.waitUntil(precarga||(precarga=guardarEntrada().catch(()=>{})));
    e.respondWith(recurso(e.request,ruta.slice(6)||"index.html"));return
  }
  if(!ruta||ruta==="index.html"||origen.includes(ruta)){

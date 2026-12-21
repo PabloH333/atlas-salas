@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';script-src 'self';object-src 'none';base-uri 'none';form-action 'none'">
+<title>Atlas · Salas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(archivo.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:#fff;color:#111;font:440 16px/1.5 Geist,system-ui;letter-spacing:-.02em;padding:max(24px,env(safe-area-inset-top)) 6vw max(env(safe-area-inset-bottom),24px);display:flex;flex-direction:column}
+header{display:flex;align-items:center;font:660 32px/1 Geist,system-ui;letter-spacing:-.07em;gap:8px}
+header img{width:37px}
+main{width:min(1020px,100%);margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8vw;align-items:center;padding:32px 0}
+figure{margin:0 auto;width:min(32vw,36svh,325px);position:relative;aspect-ratio:1/1}
+figure svg,figure i{width:76%;height:100%;position:absolute;inset:0 auto auto 0;transform-origin:center;border-radius:4px;box-shadow:0 12px 35px #0f29252e,0 1px 3px #16233424;transform:perspective(1100px) rotateY(28deg) rotateZ(-4deg);background:#101c35}
+figure i:first-child{left:28%;top:-6%;transform:perspective(1100px) rotateY(35deg) rotateZ(9deg)}
+figure i:nth-child(2){left:14%;top:-4%;background:#619d93;transform:perspective(1100px) rotateY(33deg) rotateZ(3deg)}
+h1{font:580 clamp(46px,6.1vw,76px)/.98 Archivo,system-ui;letter-spacing:-.07em;margin:0 0 20px;text-wrap:balance}
+p{margin:0 0 20px;color:#4a5353;max-width:38ch;text-wrap:pretty}
+strong{font-weight:590;color:#111}
+button,input{font:inherit;letter-spacing:inherit;width:100%;padding:14px 20px;border-radius:30px}
+button{color:white;background:#101c35;border:none;cursor:pointer;font-weight:550}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible{outline:2px solid #006951;outline-offset:3px}
+input{border:1px solid #959e9b;margin-bottom:12px;border-radius:12px}
+form{max-width:375px}
+#letras{font:550 16px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:0;padding:14px 12px;color:#101c35;min-width:0}
+#letras::placeholder{text-transform:none;color:#677067}
+#pegar{background:none;color:#33415c;font-weight:510;text-decoration:underline;text-underline-offset:4px;padding-block:16px}
+#alternativa{font-size:14px;font-weight:480}
+#manual label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#manual:focus-within #cuenta{color:#215d51}
+@media(max-width:680px){body.escribir figure{width:min(36vw,17svh)}body.escribir main{gap:3.5svh}body.escribir h1{font-size:clamp(35px,10vw,46px);margin-bottom:14px}body.escribir p{font-size:15px;margin-bottom:16px}body.escribir #estado{font-size:14px;color:#963619}}
+@media(max-height:520px){body.escribir figure{display:none}body.escribir main{display:block;max-width:420px;padding-top:15px}}
+#estado{font-size:14px;margin:12px 0 0}
+#estado:empty{display:none}
+#reintentar{margin-top:14px}
+#pasos:not([hidden]){display:flex;gap:7px;margin:19px 0 10px}
+#pasos i{flex:1;height:4px;border-radius:4px;background:#d8e2de;transition:background .3s}
+#pasos i.hecho{background:#215d51}
+[hidden]{display:none}
+@media(max-width:680px){main{grid-template-columns:1fr;gap:5svh;max-width:380px}figure{width:min(57vw,28svh)}h1{font-size:clamp(39px,11vw,56px)}header{font-size:29px}header img{width:32px}}
+@media(prefers-reduced-motion:no-preference){figure>*{animation:entra .74s cubic-bezier(.16,.76,.26,1) backwards}figure svg{animation-delay:.1s}@keyframes entra{from{opacity:0;translate:20% 5%;rotate:y 39deg}}}
+</style>
+<script defer src="dispositivo.js?v=18f1bae897e13b"></script>
+</head>
+<body>
+<header><svg width="37" height="32" viewBox="0 0 46 40" aria-hidden="true"><path fill="currentColor" d="M0 37 15 3h7L7 37zm11 0L26 3h7L18 37zm11 0 11-25 3.5 8L29 37zm11 0 5.5-12.5L44 37z"/></svg>Atlas</header>
+<main>
+<figure aria-hidden="true">
+<i></i><i></i>
+<svg viewBox="0 0 240 315" preserveAspectRatio="xMidYMid slice">
+<rect width="240" height="315" fill="#eaf3ee"/>
+<g fill="none" stroke="#40716c" stroke-width=".7">
+<circle cx="120" cy="158" r="95"/><ellipse cx="120" cy="158" rx="68" ry="95"/><ellipse cx="120" cy="158" rx="32" ry="95"/>
+<path d="M120 32V280M-5 158H250M37 112Q120 129 203 112M37 204Q120 188 203 204M64 82Q120 98 176 82M64 234Q120 216 176 234"/>
+<ellipse cx="120" cy="158" rx="136" ry="28" transform="rotate(-32 120 158)"/>
+</g>
+<path d="M0 312 103 102h23L26 315zm42 3 98-213h25L67 315zm39 0 89-198 12 30-74 168zm40 0 68-150 51 115v35Z" fill="#123b34"/>
+<circle cx="193" cy="93" r="7" fill="#bc5b37"/>
+</svg>
+</figure>
+<section>
+<h1 id="titulo">Atlas Salas</h1>
+<p id="ayuda">Preparando tu biblioteca…</p>
+<div id="pasos" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+<form id="manual" hidden>
+<label for="letras">Código del ordenador <span id="cuenta">0 / 26</span></label>
+<input id="letras" type="text" placeholder="Escribe o pega el código" autocorrect="off" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" required>
+<button>Entrar en Atlas</button>
+</form>
+<form id="enlace" hidden>
+<input id="codigo" type="password" placeholder="Pega el enlace de Atlas" aria-label="Enlace privado del ordenador" autocomplete="off" spellcheck="false">
+<button>Vincular dispositivo</button>
+</form>
+<p id="estado" role="status"></p>
+<button id="reintentar" hidden>Volver a intentar</button>
+<button id="pegar" hidden>Usar un enlace privado</button>
+</section>
+</main>
+</body></html>

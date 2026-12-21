@@ -1,5 +1,5 @@
 # Atlas · Salas
 
-[Lector móvil](https://pabloh333.github.io/atlas-salas/). Para vincular un dispositivo, abre Atlas Salas en el ordenador y elige **Menú → Abrir en el móvil**. Las lecturas se guardan en el navegador. El catálogo está cifrado.
+[Entrar con código](https://pabloh333.github.io/atlas-salas/codigo.html). En Atlas Salas del ordenador, abre **Menú → Abrir en el móvil → Ver mi código sin QR**. Las lecturas se guardan en el navegador. El catálogo está cifrado.
 
 [Créditos y licencias](creditos.txt)
