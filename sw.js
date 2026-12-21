@@ -1,19 +1,24 @@
 /* El caché persistente contiene el lector de entrada y archivos cifrados. */
 "use strict";
-const version="0b44bdb3f53e6e",base=new URL(self.registration.scope);
+const version="d9fcdcc6055d6c",base=new URL(self.registration.scope);
 const cacheNombre="salas-movil-"+version,enc=new TextEncoder();
 const tipos={html:"text/html; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json",css:"text/css; charset=utf-8",
  svg:"image/svg+xml",png:"image/png",jpg:"image/jpeg",gif:"image/gif",webp:"image/webp",woff2:"font/woff2",
  mp4:"video/mp4",mp3:"audio/mpeg",ogg:"audio/ogg",txt:"text/plain"};
-const origen=["./","ingreso.js","manifest.webmanifest","icono.png","icono-192.png","geist.woff2","archivo.woff2"];
-self.addEventListener("install",e=>e.waitUntil((async()=>{
+const origen=["./","entrar.html","ingreso.js","acceso.js","manifest.webmanifest","icono.png","icono-192.png","geist.woff2","archivo.woff2"];
+// Los iconos y las fuentes nunca deben bloquear la primera entrada en Safari.
+self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
+let precarga;
+async function guardarEntrada(){
  const c=await caches.open(cacheNombre);
- await c.addAll(origen.map(p=>new Request(new URL(p,base),{cache:"reload"})));
- await self.skipWaiting()
-})()));
+ await Promise.allSettled(origen.map(async p=>{
+  const u=new URL(p,base);
+  if(!await c.match(u))await c.add(new Request(u,{cache:"reload"}))
+ }))
+}
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
  await self.clients.claim();
- for(const nombre of await caches.keys())if(nombre.startsWith("salas-movil-")&&nombre!==cacheNombre)await caches.delete(nombre)
+ for(const nombre of await caches.keys().catch(()=>[]))if(nombre.startsWith("salas-movil-")&&nombre!==cacheNombre)await caches.delete(nombre).catch(()=>{})
 })()));
 function credencial(valor){
  return new Promise((ok,fallo)=>{
@@ -32,13 +37,13 @@ async function obtener(nombre){
  const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(nombre)));
  const id=Array.from(hash,v=>v.toString(16).padStart(2,"0")).join("");
  const url=new URL("p/"+id.slice(0,2)+"/"+id+".bin?v="+version,base);
- const cache=await caches.open(cacheNombre);
- let respuesta=await cache.match(url);
+ const cache=await caches.open(cacheNombre).catch(()=>null);
+ let respuesta=cache&&await cache.match(url).catch(()=>null);
  if(!respuesta){
    try{respuesta=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"})}
    catch{throw Error("sin-red")}
    if(!respuesta.ok)throw Error("Falta un recurso de Atlas");
-   try{await cache.put(url,respuesta.clone())}catch{}
+   if(cache)try{await cache.put(url,respuesta.clone())}catch{}
  }
  return new Uint8Array(await respuesta.arrayBuffer())
 }
@@ -50,17 +55,25 @@ let actual;
 const dispositivo=async()=>actual||(actual=await credencial());
 self.addEventListener("message",e=>{
  if(!e.ports[0]||!e.source?.url.startsWith(base.href))return;
+ e.waitUntil(precarga||(precarga=guardarEntrada().catch(()=>{})));
  e.waitUntil((async()=>{
+  let motivo="almacenamiento";
   try{
    if(e.data.tipo==="vincular"){
     const k=e.data.acceso;
+    motivo="enlace";
     if(new TextDecoder().decode(await abrir("control",k))!=="ATLAS-SALAS-1")throw Error();
+    motivo="almacenamiento";
     await credencial(k);actual=k
+   }else if(e.data.tipo==="preparar"){
+    if(!await dispositivo())throw Error();
+    motivo="red";
+    await obtener("index.html")
    }else if(e.data.tipo==="salir"){
     await credencial(null);actual=null
    }
-   e.ports[0].postMessage({ok:true,activo:!!(await dispositivo())})
-  }catch{e.ports[0].postMessage({ok:false})}
+   e.ports[0].postMessage({ok:true,activo:!!(await dispositivo()),version})
+  }catch(err){e.ports[0].postMessage({ok:false,motivo:err.message==="sin-red"?"red":motivo})}
  })())
 });
 async function recurso(req,nombre){
@@ -71,7 +84,10 @@ async function recurso(req,nombre){
    const h={"Content-Type":tipos[ext]||"application/octet-stream","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"};
    if(ext==="html")h["Content-Security-Policy"]="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; frame-ancestors 'self'";
    if(["html","js","css","svg","json","txt"].includes(ext)){
-     return new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream("gzip")),{headers:h})
+     const flujo=new Blob([datos]).stream().pipeThrough(new DecompressionStream("gzip"));
+     const contenido=await new Response(flujo).arrayBuffer();
+     h["Content-Length"]=String(contenido.byteLength);
+     return new Response(contenido,{headers:h})
    }
    const rango=req.headers.get("Range")?.match(/^bytes=(\d+)-(\d*)$/);
    if(rango){
@@ -99,6 +115,6 @@ self.addEventListener("fetch",e=>{
    e.respondWith(recurso(e.request,ruta.slice(6)||"index.html"));return
  }
  if(!ruta||ruta==="index.html"||origen.includes(ruta)){
-   e.respondWith(caches.open(cacheNombre).then(async c=>await c.match(new URL(ruta==="index.html"?"./":ruta,base))||fetch(e.request)))
+   e.respondWith(caches.open(cacheNombre).then(c=>c.match(new URL(ruta==="index.html"||!ruta?"./":ruta,base))).catch(()=>null).then(r=>r||fetch(e.request)))
  }
 });
