@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
 const directo=window.lectorDirecto;
-const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="d41c3a66ce4de3";
+const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="312cd9437a471a";
 const recuperar=location.search.includes("recuperar");
 let inicio=location.hash,pendiente="",ocupado=false;
 history.replaceState(null,"",location.pathname);
