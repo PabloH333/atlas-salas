@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:;connect-src 'self';style-src 'self' 'unsafe-inline';script-src 'self' 'unsafe-inline' blob:;object-src 'none';base-uri 'none';form-action 'none'">
+<title>Atlas · Salas</title>
+
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(archivo.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:#fff;color:#111;font:440 16px/1.5 Geist,system-ui;letter-spacing:-.02em;padding:max(24px,env(safe-area-inset-top)) 6vw max(env(safe-area-inset-bottom),24px);display:flex;flex-direction:column}
+header{display:flex;align-items:center;font:660 32px/1 Geist,system-ui;letter-spacing:-.07em;gap:8px}
+header img{width:37px}
+main{width:min(1020px,100%);margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8vw;align-items:center;padding:32px 0}
+figure{margin:0 auto;width:min(32vw,36svh,325px);position:relative;aspect-ratio:1/1}
+figure svg,figure i{width:76%;height:100%;position:absolute;inset:0 auto auto 0;transform-origin:center;border-radius:4px;box-shadow:0 12px 35px #0f29252e,0 1px 3px #16233424;transform:perspective(1100px) rotateY(28deg) rotateZ(-4deg);background:#101c35}
+figure i:first-child{left:28%;top:-6%;transform:perspective(1100px) rotateY(35deg) rotateZ(9deg)}
+figure i:nth-child(2){left:14%;top:-4%;background:#619d93;transform:perspective(1100px) rotateY(33deg) rotateZ(3deg)}
+h1{font:580 clamp(46px,6.1vw,76px)/.98 Archivo,system-ui;letter-spacing:-.07em;margin:0 0 20px;text-wrap:balance}
+p{margin:0 0 20px;color:#4a5353;max-width:38ch;text-wrap:pretty}
+strong{font-weight:590;color:#111}
+button,input{font:inherit;letter-spacing:inherit;width:100%;padding:14px 20px;border-radius:30px}
+button{color:white;background:#101c35;border:none;cursor:pointer;font-weight:550}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible{outline:2px solid #006951;outline-offset:3px}
+input{border:1px solid #959e9b;margin-bottom:12px;border-radius:12px}
+form{max-width:375px}
+#letras{font:550 16px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:0;padding:14px 12px;color:#101c35;min-width:0}
+#letras::placeholder{text-transform:none;color:#677067}
+#pegar{background:none;color:#33415c;font-weight:510;text-decoration:underline;text-underline-offset:4px;padding-block:16px}
+#alternativa{font-size:14px;font-weight:480}
+#manual label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#manual:focus-within #cuenta{color:#215d51}
+@media(max-width:680px){body.escribir figure{width:min(36vw,17svh)}body.escribir main{gap:3.5svh}body.escribir h1{font-size:clamp(35px,10vw,46px);margin-bottom:14px}body.escribir p{font-size:15px;margin-bottom:16px}body.escribir #estado{font-size:14px;color:#963619}}
+@media(max-height:520px){body.escribir figure{display:none}body.escribir main{display:block;max-width:420px;padding-top:15px}}
+#estado{font-size:14px;margin:12px 0 0}
+#estado:empty{display:none}
+#reintentar{margin-top:14px}
+#pasos:not([hidden]){display:flex;gap:7px;margin:19px 0 10px}
+#pasos i{flex:1;height:4px;border-radius:4px;background:#d8e2de;transition:background .3s}
+#pasos i.hecho{background:#215d51}
+[hidden]{display:none}
+@media(max-width:680px){main{grid-template-columns:1fr;gap:5svh;max-width:380px}figure{width:min(57vw,28svh)}h1{font-size:clamp(39px,11vw,56px)}header{font-size:29px}header img{width:32px}}
+@media(prefers-reduced-motion:no-preference){figure>*{animation:entra .74s cubic-bezier(.16,.76,.26,1) backwards}figure svg{animation-delay:.1s}@keyframes entra{from{opacity:0;translate:20% 5%;rotate:y 39deg}}}
+</style>
+
+</head>
+<body>
+<header><svg width="37" height="32" viewBox="0 0 46 40" aria-hidden="true"><path fill="currentColor" d="M0 37 15 3h7L7 37zm11 0L26 3h7L18 37zm11 0 11-25 3.5 8L29 37zm11 0 5.5-12.5L44 37z"/></svg>Atlas</header>
+<main>
+<figure aria-hidden="true">
+<i></i><i></i>
+<svg viewBox="0 0 240 315" preserveAspectRatio="xMidYMid slice">
+<rect width="240" height="315" fill="#eaf3ee"/>
+<g fill="none" stroke="#40716c" stroke-width=".7">
+<circle cx="120" cy="158" r="95"/><ellipse cx="120" cy="158" rx="68" ry="95"/><ellipse cx="120" cy="158" rx="32" ry="95"/>
+<path d="M120 32V280M-5 158H250M37 112Q120 129 203 112M37 204Q120 188 203 204M64 82Q120 98 176 82M64 234Q120 216 176 234"/>
+<ellipse cx="120" cy="158" rx="136" ry="28" transform="rotate(-32 120 158)"/>
+</g>
+<path d="M0 312 103 102h23L26 315zm42 3 98-213h25L67 315zm39 0 89-198 12 30-74 168zm40 0 68-150 51 115v35Z" fill="#123b34"/>
+<circle cx="193" cy="93" r="7" fill="#bc5b37"/>
+</svg>
+</figure>
+<section>
+<h1 id="titulo">Atlas Salas</h1>
+<p id="ayuda">Preparando tu biblioteca…</p>
+<div id="pasos" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+<form id="manual" hidden>
+<label for="letras">Código del ordenador <span id="cuenta">0 / 26</span></label>
+<input id="letras" type="text" placeholder="Escribe o pega el código" autocorrect="off" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" required>
+<button>Entrar en Atlas</button>
+</form>
+<form id="enlace" hidden>
+<input id="codigo" type="password" placeholder="Pega el enlace de Atlas" aria-label="Enlace privado del ordenador" autocomplete="off" spellcheck="false">
+<button>Vincular dispositivo</button>
+</form>
+<p id="estado" role="status"></p>
+<button id="reintentar" hidden>Volver a intentar</button>
+<button id="pegar" hidden>Usar un enlace privado</button>
+</section>
+</main>
+<script>/* Salas en una pestaña. Abre el mismo documento autenticado y resuelve las
+   imágenes y las capas a medida que se necesitan. No cambia de dirección. */
+"use strict";
+window.lectorDirecto=async function lectorDirecto(k,recurso,limite,fase){
+ const enc=new TextEncoder(),base=new URL("./",location.href);
+ const tipos={svg:"image/svg+xml",webp:"image/webp",png:"image/png",jpg:"image/jpeg",gif:"image/gif",woff2:"font/woff2",js:"application/javascript",css:"text/css",html:"text/html",mp4:"video/mp4",mp3:"audio/mpeg",ogg:"audio/ogg"};
+ const extension=r=>r.split(".").pop().toLowerCase();
+ const ruta=v=>{
+   if(!v)return null;
+   let u;try{u=new URL(v,base)}catch{return null}
+   if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;
+   let r=decodeURIComponent(u.pathname.slice(base.pathname.length)).replace(/^libro\//,"");
+   if(r.startsWith("escenas/")||r==="geografia.js")r="atlasmovil/"+r;
+   return /^[-./_a-zA-Z0-9]+$/.test(r)&&!r.includes("..")&&tipos[extension(r)]?r:null
+ };
+ async function cargar(nombre){
+   const b=await recurso(nombre);
+   const datos=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12),additionalData:enc.encode(nombre)},k,b.subarray(12));
+   const tipo=extension(nombre);
+   if(["html","js","css","svg"].includes(tipo)){
+     const flujo=new Blob([datos]).stream().pipeThrough(new DecompressionStream("gzip"));
+     return new Blob([await new Response(flujo).arrayBuffer()],{type:tipos[tipo]})
+   }
+   return new Blob([datos],{type:tipos[tipo]})
+ }
+ const activos=new Map(),enCurso=new Map();
+ async function urlTemporal(r){
+   if(activos.has(r)){
+     const v=activos.get(r);activos.delete(r);activos.set(r,v);return v
+   }
+   if(!enCurso.has(r))enCurso.set(r,limite(cargar(r),60000,"red").then(b=>{
+     const u=URL.createObjectURL(b);
+     activos.set(r,u);
+     if(activos.size>240){
+       const viejo=[...activos.keys()].find(q=>/\.(webp|jpg|png|svg|gif)$/.test(q));
+       if(viejo){URL.revokeObjectURL(activos.get(viejo));activos.delete(viejo)}
+     }
+     return u
+   }).finally(()=>enCurso.delete(r)));
+   return enCurso.get(r)
+ }
+ const html=await limite(cargar("index.html").then(b=>b.text()),65000,"red");
+ fase(3,"Preparando las lecciones y los cuadros…");
+ // La pestaña conserva los estilos de Salas y el catálogo completo. No
+ // importa pases de navegación ni carga el panel de enlace con el ordenador.
+ const limpio=html.replace(/<link[^>]*>/gi,"")
+   .replace(/<script>\(\(\)=>\{try\{\s*const entrada=sessionStorage\.getItem\("salas.arranque"\)[\s\S]*?<\/script>/,"")
+   .replace(/const puente=document\.createElement\("script"\);[\s\S]*?document\.head\.append\(puente\);/,"")
+   .replace(/( |\+')src=(["'])/g,"$1data-salas-img=$2")
+   .replaceAll("img[src]","img[src],img[data-salas-img]")
+   .replaceAll("../entrar.html?recuperar","leer.html")
+   .replace(/ poster=(["'])/g," data-salas-poster=$1")
+   .replace(/--(imagen|foto):url\('([^']+)'\)/g,'--$1:none" data-salas-$1="$2')
+   .replaceAll("url(salas/recursos/geist.woff2)","url(geist.woff2)")
+   .replaceAll("url(salas/recursos/archivo.woff2)","url(archivo.woff2)");
+ const doc=new DOMParser().parseFromString(limpio,"text/html");
+ if(!doc.getElementById("contenido-local")||!doc.getElementById("app"))throw Error("inicio");
+ const scripts=[...doc.querySelectorAll('script:not([type="application/json"])')];
+ const fondos=new Set();
+ for(const estilo of doc.querySelectorAll("style")){
+   estilo.textContent=estilo.textContent.replace(/url\((["']?)([^"')]+)\1\)/g,(original,comilla,v)=>{
+     const r=ruta(v);
+     if(!r||v==="geist.woff2"||v==="archivo.woff2")return original;
+     if(r.endsWith(".woff2")){
+       const local=r.includes("serif")||r.includes("newsreader")||r.includes("garamond")?"Georgia":"Arial";
+       return 'local("'+local+'")'
+     }
+     if(r.endsWith("lago.png"))fondos.add(r);
+     return "none"
+   })
+ }
+ fase(4,"Abriendo Atlas…");
+ // Sólo se adaptan los elementos que reciben rutas de esta biblioteca.
+ // Los nombres originales se mantienen para las comparaciones del visor.
+ const pendientes=new WeakMap();
+ function adaptar(clase){
+   const proto=clase.prototype,src=Object.getOwnPropertyDescriptor(proto,"src");
+   if(!src?.configurable)return;
+   Object.defineProperty(proto,"src",{
+     configurable:true,enumerable:src.enumerable,
+     get(){return pendientes.get(this)?.url||this.getAttribute("data-salas-img")||src.get.call(this)},
+     set(v){
+       const r=ruta(v);
+       if(!r){pendientes.delete(this);src.set.call(this,v);return}
+       const url=new URL(v,base).href;
+       if(pendientes.get(this)?.url===url)return;
+       const tarea={url};
+       pendientes.set(this,tarea);
+       tarea.lista=urlTemporal(r).then(u=>{
+         if(pendientes.get(this)===tarea)src.set.call(this,u+new URL(url).hash)
+       }).catch(()=>{
+         if(pendientes.get(this)===tarea){pendientes.delete(this);this.dispatchEvent(new Event("error"))}
+       })
+     }
+   })
+ }
+ const imagen=HTMLImageElement.prototype,decode=imagen.decode;
+ imagen.decode=async function(){await pendientes.get(this)?.lista;return decode.call(this)};
+ const completa=Object.getOwnPropertyDescriptor(imagen,"complete");
+ if(completa?.configurable)Object.defineProperty(imagen,"complete",{...completa,get(){
+   if(pendientes.has(this)&&!this.hasAttribute("src"))return false;
+   return completa.get.call(this)
+ }});
+ for(const tipo of [HTMLImageElement,HTMLScriptElement,HTMLMediaElement,HTMLIFrameElement])adaptar(tipo);
+ function pintar(img){
+   for(const [atributo,css] of [["data-salas-imagen","--imagen"],["data-salas-foto","--foto"],["data-salas-poster",""]]){
+     const valor=ruta(img.getAttribute(atributo));
+     if(!valor)continue;
+     img.removeAttribute(atributo);
+     urlTemporal(valor).then(u=>{
+       if(css)img.style.setProperty(css,'url("'+u+'")');
+       else img.poster=u
+     }).catch(()=>{})
+   }
+   const src=img.getAttribute("data-salas-img");
+   if(!src)return;
+   img.removeAttribute("data-salas-img");
+   if(!pendientes.has(img))img.src=src
+ }
+ const cerca=new IntersectionObserver(lista=>{for(const t of lista)if(t.isIntersecting){cerca.unobserve(t.target);pintar(t.target)}},{rootMargin:"400px"});
+ const ver=img=>img.loading==="lazy"||img.tagName==="VIDEO"||img.hasAttribute("data-salas-imagen")?cerca.observe(img):pintar(img);
+ const selector="[data-salas-img],[data-salas-imagen],[data-salas-foto],[data-salas-poster]";
+ const revisar=n=>{
+   if(n.nodeType!==1)return;
+   if(n.matches(selector))ver(n);
+   n.querySelectorAll(selector).forEach(ver)
+ };
+ const observador=new MutationObserver(lista=>{
+   for(const cambio of lista)for(const n of cambio.addedNodes)revisar(n)
+ });
+ const copia=document.adoptNode(doc.documentElement);
+ document.documentElement.replaceWith(copia);
+ observador.observe(document.body,{subtree:true,childList:true});
+ revisar(document.body);
+ for(const original of scripts){
+   const s=document.createElement("script");
+   for(const a of original.attributes)s.setAttribute(a.name,a.value);
+   s.textContent=original.textContent;
+   original.replaceWith(s)
+ }
+ const menu=document.getElementById("s-opciones");
+ if(menu){
+   const salir=document.createElement("button");
+   salir.textContent="Desvincular este dispositivo";
+   salir.onclick=()=>{
+     if(!confirm("¿Quitar el acceso a Atlas de este navegador?"))return;
+     const b=indexedDB.open("atlas-salas-movil",1);
+     b.onsuccess=()=>{
+       const db=b.result,tx=db.transaction("dispositivo","readwrite");
+       tx.objectStore("dispositivo").delete("lector");
+       tx.oncomplete=()=>{db.close();location.assign("leer.html")}
+     }
+   };
+   menu.append(salir)
+ }
+ // El fondo de Cozy no retrasa la portada de la biblioteca.
+ document.getElementById("s-musica")?.addEventListener("click",()=>{
+   const r=[...fondos][0]||"atlasmovil/cozy/lago.png";
+   urlTemporal(r).then(url=>document.getElementById("cz-escena")?.style.setProperty("background-image",'url("'+url+'")',"important")).catch(()=>{})
+ },{once:true});
+};
+
+"use strict";
+(()=>{
+const directo=window.lectorDirecto;
+const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="d41c3a66ce4de3";
+const recuperar=location.search.includes("recuperar");
+let inicio=location.hash,pendiente="",ocupado=false;
+history.replaceState(null,"",location.pathname);
+const mensajes={
+ navegador:"Abre esta dirección en Safari actualizado y en una pestaña normal.",
+ almacenamiento:"El navegador no ha podido guardar el acceso. Comprueba los permisos de datos de sitios y el espacio disponible.",
+ enlace:"Comprueba el enlace completo o escribe el código del ordenador.",
+ codigo:"Revisa los cinco grupos del código. Los únicos números posibles son del 2 al 7.",
+ red:"La descarga se ha interrumpido. Comprueba tu conexión y pulsa Volver a intentar.",
+ inicio:"No se ha podido iniciar el lector. Vuelve a intentarlo en esta pestaña.",
+ tiempo:"La conexión está tardando demasiado. Vuelve a intentarlo aquí."
+};
+function limite(p,ms=16000,motivo="tiempo"){
+ let t;
+ return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(Error(motivo)),ms)})]).finally(()=>clearTimeout(t))
+}
+async function controlar(){
+ const registro=await sw.register("./sw.js",{scope:"./",updateViaCache:"none"});
+ for(let i=0;i<100;i++){
+   if(sw.controller&&!registro.installing&&!registro.waiting&&registro.active?.state==="activated")return;
+   await new Promise(ok=>setTimeout(ok,110))
+ }
+ throw Error("inicio")
+}
+function fase(n,ayuda){
+ document.body.classList.remove("escribir");
+ $("#pegar").hidden=$("#manual").hidden=$("#enlace").hidden=$("#reintentar").hidden=true;
+ $("#titulo").textContent="Atlas Salas";
+ $("#ayuda").textContent=ayuda;
+ $("#estado").textContent="Paso "+n+" de 4";
+ $("#pasos").hidden=false;
+ [...$("#pasos").children].forEach((el,i)=>el.classList.toggle("hecho",i<n))
+}
+// El acceso se comprueba y guarda en esta misma pestaña. El lector lee
+// el mismo almacén al recibir cada petición, sin intercambio de mensajes.
+function dispositivo(valor){
+ return limite(new Promise((ok,no)=>{
+   const fallo=()=>no(Error("almacenamiento"));
+   const inicio=indexedDB.open("atlas-salas-movil",1);
+   inicio.onupgradeneeded=()=>inicio.result.createObjectStore("dispositivo");
+   inicio.onerror=inicio.onblocked=fallo;
+   inicio.onsuccess=()=>{
+     const db=inicio.result;
+     try{
+       const tx=db.transaction("dispositivo",valor?"readwrite":"readonly"),tabla=tx.objectStore("dispositivo");
+       const peticion=valor?tabla.put(valor,"lector"):tabla.get("lector");
+       tx.oncomplete=()=>{db.close();ok(peticion.result)};
+       tx.onabort=()=>{db.close();fallo()}
+     }catch{db.close();fallo()}
+   }
+ }),9000,"almacenamiento")
+}
+const bytes=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+function descodificar(valor){
+ const alfabeto="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",salida=new Uint8Array(16);
+ let resto=0,bits=0,pos=0;
+ if(valor.length!==26)throw Error("codigo");
+ for(const c of valor){
+  const n=alfabeto.indexOf(c);
+  if(n<0)throw Error("codigo");
+  resto=resto*32+n;bits+=5;
+  if(bits>=8){bits-=8;salida[pos++]=resto>>bits;resto&=(1<<bits)-1}
+ }
+ if(resto!==0)throw Error("codigo");
+ return salida
+}
+const limpiar=t=>t.toUpperCase().replace(/[\s\u200B-\u200D\uFEFF-]/g,"").replace(/0/g,"O").replace(/1/g,"I");
+async function descargar(url){
+ try{
+   const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"});
+   if(!r.ok)throw Error();
+   return r
+ }catch{throw Error("red")}
+}
+async function recurso(nombre){
+ const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(nombre)));
+ const id=Array.from(hash,v=>v.toString(16).padStart(2,"0")).join("");
+ const url=new URL("p/"+id.slice(0,2)+"/"+id+".bin?v="+version,location.href);
+ if(directo)return new Uint8Array(await (await descargar(url)).arrayBuffer());
+ const cache=await caches.open("salas-movil-"+version).catch(()=>null);
+ let r=cache&&await cache.match(url).catch(()=>null);
+ if(!r){
+   r=await descargar(url);
+   if(cache)try{await cache.put(url,r.clone())}catch{}
+ }
+ return new Uint8Array(await r.arrayBuffer())
+}
+async function vincular(valor){
+ let pase,k;
+ if(valor.includes("#")||valor.trim().startsWith("salas.")){
+  const partes=valor.trim().split("#").pop().replace(/[\s\u200B-\u200D\uFEFF]/g,"").match(/^salas\.([\w-]{43})\.([\w-]{20,5000})$/);
+  if(!partes)throw Error("enlace");
+  k=await crypto.subtle.importKey("raw",bytes(partes[1]),"AES-GCM",false,["encrypt","decrypt"]);
+  pase=partes[2]
+ }else{
+  const partes=valor.trim().split(".");
+  if(partes.length>2||partes[1]&&!/^[\w-]{20,5000}$/.test(partes[1]))throw Error("codigo");
+  const datos=descodificar(limpiar(partes[0]));
+  const clave=await crypto.subtle.importKey("raw",datos,"AES-GCM",false,["unwrapKey"]);
+  datos.fill(0);
+  const sobre=new Uint8Array(await (await descargar("./dispositivo.bin")).arrayBuffer());
+  if(sobre.length!==60)throw Error("red");
+  try{
+   k=await crypto.subtle.unwrapKey("raw",sobre.subarray(12),clave,{name:"AES-GCM",iv:sobre.subarray(0,12),additionalData:enc.encode("atlas-dispositivo-1")},"AES-GCM",false,["encrypt","decrypt"])
+  }catch{throw Error("codigo")}
+  pase=partes[1]
+ }
+ const control=await recurso("control");
+ try{
+  const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:control.subarray(0,12),additionalData:enc.encode("control")},k,control.subarray(12));
+  if(new TextDecoder().decode(d)!=="ATLAS-SALAS-1")throw Error()
+ }catch{throw Error("enlace")}
+ if(directo){dispositivo(k).catch(()=>{});return k}
+ await dispositivo(k);
+ sessionStorage.removeItem("salas.arranque");
+ sessionStorage.removeItem("salas.entrada");
+ if(!pase)return;
+ sessionStorage.setItem("salas.entrada",pase);
+ try{
+  const b=bytes(pase);
+  const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12),additionalData:enc.encode("atlas-paso-1")},k,b.slice(12));
+  sessionStorage.setItem("salas.arranque",new TextDecoder().decode(d))
+ }catch{}
+}
+function mostrar(codigo){
+ const corregir=!codigo||codigo==="codigo"||codigo==="enlace";
+ document.body.classList.toggle("escribir",corregir);
+ $("#pasos").hidden=true;
+ $("#titulo").textContent=corregir?"Entra con tu código":"Abrir Atlas";
+ $("#ayuda").innerHTML=corregir?"En tu ordenador, abre <strong>Código para el móvil</strong> y pulsa <strong>Mostrar mi código</strong>. Escríbelo aquí una sola vez.":"Tus lecturas siguen en el dispositivo.";
+ $("#estado").textContent=codigo?mensajes[codigo]||mensajes.inicio:"";
+ $("#reintentar").hidden=corregir;
+ $("#manual").hidden=!corregir;
+ $("#enlace").hidden=true;
+ $("#pegar").hidden=!!directo||!corregir;
+ $("#pegar").textContent="Usar un enlace privado"
+}
+async function abrir(valor=""){
+ if(valor)pendiente=valor;
+ if(ocupado)return;
+ ocupado=true;
+ try{
+  fase(1,"Preparando el lector…");
+  if((!directo&&!sw)||!crypto.subtle||typeof DecompressionStream==="undefined")throw Error("navegador");
+  if(directo){
+   const k=pendiente?await limite(vincular(pendiente),25000):await limite(dispositivo(),2500).catch(()=>null);
+   if(!k){mostrar();return}
+   fase(2,"Abriendo Atlas en esta pestaña…");
+   try{await directo(k,recurso,limite,fase)}
+   catch(e){if(!pendiente&&e.name==="OperationError"){mostrar("codigo");return}throw e}
+   pendiente="";
+   return
+  }
+  try{sessionStorage.setItem("salas.prueba","1");sessionStorage.removeItem("salas.prueba");localStorage.getItem("atlas.salas.pareado")}catch{throw Error("almacenamiento")}
+  if(!pendiente&&!await dispositivo()&&!pendiente){mostrar();return}
+  if(pendiente){
+    fase(2,"Validando el acceso en este dispositivo…");
+    await limite(vincular(pendiente),25000);
+    pendiente="";inicio="";$("#letras").value="";$("#cuenta").textContent="0 / 26"
+  }
+  fase(3,"Descargando la biblioteca. Las imágenes se cargarán al abrirlas.");
+  await limite(controlar(),16000,"inicio");
+  await limite(recurso("index.html"),45000);
+  fase(4,"Abriendo tus lecturas…");
+  location.replace("libro/"+inicio);
+  setTimeout(()=>{if(!document.hidden){ocupado=false;mostrar("tiempo")}},18000)
+ }catch(e){mostrar(mensajes[e.message]?e.message:"inicio")}
+ finally{ocupado=false}
+}
+$("#pegar").onclick=()=>{
+ const enlace=$("#enlace").hidden;
+ $("#enlace").hidden=!enlace;$("#manual").hidden=enlace;
+ $("#titulo").textContent=enlace?"Enlace privado":"Entra con tu código";
+ $("#ayuda").innerHTML=enlace?"Pega el enlace de <strong>Atlas · Salas</strong> que copiaste en el ordenador.":"Abre <strong>Código para el móvil</strong> en tu ordenador y pulsa <strong>Mostrar mi código</strong>.";
+ $("#estado").textContent="";
+ $("#pegar").textContent=enlace?"Usar el código del ordenador":"Usar un enlace privado";
+ $(enlace?"#codigo":"#letras").focus()
+};
+$("#letras").oninput=e=>{
+ const campo=e.target;
+ if(campo.value.includes(".")||campo.value.includes("#")){
+   $("#cuenta").textContent="Acceso pegado";campo.type="password";return
+ }
+ campo.type="text";
+ const v=limpiar(campo.value);
+ if(campo.selectionStart===campo.value.length)campo.value=(v.match(/.{6}$|.{1,5}/g)||[]).join(" ");
+ $("#cuenta").textContent=v.length+" / 26"
+};
+$("#manual").onsubmit=e=>{e.preventDefault();abrir($("#letras").value)};
+$("#enlace").onsubmit=e=>{e.preventDefault();const codigo=$("#codigo").value;$("#codigo").value="";abrir(codigo||" ")};
+$("#reintentar").onclick=()=>abrir();
+addEventListener("hashchange",()=>{
+ if(!location.hash.startsWith("#salas."))return;
+ const valor=location.hash;
+ history.replaceState(null,"",location.pathname);
+ abrir(valor)
+});
+if(inicio.startsWith("#salas.")){pendiente=inicio;inicio=""}
+if(recuperar&&!pendiente)mostrar("inicio");else abrir()
+})();
+</script></body></html>

@@ -1,6 +1,6 @@
 /* El caché persistente contiene el lector de entrada y archivos cifrados. */
 "use strict";
-const version="18f1bae897e13b",base=new URL(self.registration.scope);
+const version="d41c3a66ce4de3",base=new URL(self.registration.scope);
 const cacheNombre="salas-movil-"+version,enc=new TextEncoder();
 const tipos={html:"text/html; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json",css:"text/css; charset=utf-8",
  svg:"image/svg+xml",png:"image/png",jpg:"image/jpeg",gif:"image/gif",webp:"image/webp",woff2:"font/woff2",
@@ -78,7 +78,8 @@ self.addEventListener("message",e=>{
 async function recurso(req,nombre){
  try{
    const k=await dispositivo();
-   if(!k)return req.mode==="navigate"?Response.redirect(base.href):new Response("",{status:403});
+   // Evita el bucle portada → libro → portada si Safari sólo ve el acceso en la pestaña.
+   if(!k)return req.mode==="navigate"?Response.redirect(new URL("leer.html",base).href):new Response("",{status:403});
    const ext=nombre.split(".").pop(),datos=await abrir(nombre,k);
    const h={"Content-Type":tipos[ext]||"application/octet-stream","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"};
    if(ext==="html")h["Content-Security-Policy"]="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; frame-ancestors 'self'";
@@ -102,7 +103,7 @@ async function recurso(req,nombre){
    if(error.message==="sin-red"&&req.destination==="image"){
      return new Response('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="360" viewBox="0 0 300 360"><rect width="300" height="360" fill="#eaf3ee"/><path d="M75 199 116 102h21l-41 97zm32 0 41-97h21l-41 97zm32 0 37-84 10 23-25 61zm33 0 19-44 20 44z" fill="#123b34"/><text x="150" y="243" font-family="sans-serif" fill="#123b34" text-anchor="middle" font-size="16">Imagen sin descargar</text></svg>',{headers:{"Content-Type":"image/svg+xml","Cache-Control":"no-store"}})
    }
-   if(req.mode==="navigate")return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><p style="font:18px system-ui;margin:10vw">Atlas no ha podido cargar esta página. Conecta el dispositivo y <a href="'+base.href+'">vuelve a entrar</a>.</p>',{status:503,headers:{"Content-Type":"text/html; charset=utf-8"}});
+   if(req.mode==="navigate")return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><p style="font:18px system-ui;margin:10vw">Atlas no ha podido cargar esta página. Conecta el dispositivo y <a href="'+base.href+'leer.html">vuelve a entrar</a>.</p>',{status:503,headers:{"Content-Type":"text/html; charset=utf-8"}});
    return new Response("",{status:503})
  }
 }

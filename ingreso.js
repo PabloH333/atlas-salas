@@ -1,6 +1,7 @@
 "use strict";
 (()=>{
-const $=s=>document.querySelector(s),sw=navigator.serviceWorker,enc=new TextEncoder(),version="18f1bae897e13b";
+const directo=window.lectorDirecto;
+const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="d41c3a66ce4de3";
 const recuperar=location.search.includes("recuperar");
 let inicio=location.hash,pendiente="",ocupado=false;
 history.replaceState(null,"",location.pathname);
@@ -79,6 +80,7 @@ async function recurso(nombre){
  const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(nombre)));
  const id=Array.from(hash,v=>v.toString(16).padStart(2,"0")).join("");
  const url=new URL("p/"+id.slice(0,2)+"/"+id+".bin?v="+version,location.href);
+ if(directo)return new Uint8Array(await (await descargar(url)).arrayBuffer());
  const cache=await caches.open("salas-movil-"+version).catch(()=>null);
  let r=cache&&await cache.match(url).catch(()=>null);
  if(!r){
@@ -112,6 +114,7 @@ async function vincular(valor){
   const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:control.subarray(0,12),additionalData:enc.encode("control")},k,control.subarray(12));
   if(new TextDecoder().decode(d)!=="ATLAS-SALAS-1")throw Error()
  }catch{throw Error("enlace")}
+ if(directo){dispositivo(k).catch(()=>{});return k}
  await dispositivo(k);
  sessionStorage.removeItem("salas.arranque");
  sessionStorage.removeItem("salas.entrada");
@@ -133,7 +136,7 @@ function mostrar(codigo){
  $("#reintentar").hidden=corregir;
  $("#manual").hidden=!corregir;
  $("#enlace").hidden=true;
- $("#pegar").hidden=!corregir;
+ $("#pegar").hidden=!!directo||!corregir;
  $("#pegar").textContent="Usar un enlace privado"
 }
 async function abrir(valor=""){
@@ -142,7 +145,16 @@ async function abrir(valor=""){
  ocupado=true;
  try{
   fase(1,"Preparando el lector…");
-  if(!sw||!crypto.subtle||typeof DecompressionStream==="undefined")throw Error("navegador");
+  if((!directo&&!sw)||!crypto.subtle||typeof DecompressionStream==="undefined")throw Error("navegador");
+  if(directo){
+   const k=pendiente?await limite(vincular(pendiente),25000):await limite(dispositivo(),2500).catch(()=>null);
+   if(!k){mostrar();return}
+   fase(2,"Abriendo Atlas en esta pestaña…");
+   try{await directo(k,recurso,limite,fase)}
+   catch(e){if(!pendiente&&e.name==="OperationError"){mostrar("codigo");return}throw e}
+   pendiente="";
+   return
+  }
   try{sessionStorage.setItem("salas.prueba","1");sessionStorage.removeItem("salas.prueba");localStorage.getItem("atlas.salas.pareado")}catch{throw Error("almacenamiento")}
   if(!pendiente&&!await dispositivo()&&!pendiente){mostrar();return}
   if(pendiente){
