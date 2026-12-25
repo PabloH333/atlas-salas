@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
 const directo=window.lectorDirecto;
-const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="d3bab9c924acd3";
+const $=s=>document.querySelector(s),sw=directo?null:navigator.serviceWorker,enc=new TextEncoder(),version="534de401abc82d";
 const recuperar=location.search.includes("recuperar");
 const instalada=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 if(instalada&&!directo&&!recuperar&&!location.hash.startsWith("#salas.")){
